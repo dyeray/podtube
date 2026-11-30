@@ -1,6 +1,7 @@
 from unittest.mock import ANY, MagicMock, PropertyMock, patch
 
 import pytest
+from yt_dlp.version import __version__
 
 from core.config import Config
 from core.exceptions import PluginError
@@ -56,6 +57,11 @@ def test_get_item_url_resolves_video_page_with_ytdlp():
     )
 
 
+def test_downloader_identifies_ytdlp_to_rumble():
+    with PluginImpl({}).downloader as downloader:
+        assert downloader.params["http_headers"]["User-Agent"] == f"yt-dlp/{__version__}"
+
+
 def test_get_item_url_wraps_ytdlp_errors():
     downloader = MagicMock()
     downloader.extract_info.side_effect = RuntimeError("extract failed")
@@ -107,6 +113,7 @@ def test_storage_download_uses_ytdlp_for_the_rumble_page(tmp_path):
     youtube_dl.assert_called_once_with(
         {
             "format": "best",
+            "http_headers": {"User-Agent": f"yt-dlp/{__version__}"},
             "logger": ANY,
             "outtmpl": str(tmp_path / "%(id)s.%(ext)s"),
         }

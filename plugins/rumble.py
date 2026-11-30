@@ -9,11 +9,15 @@ from urllib.parse import urlparse
 import httpx
 from parsel import Selector
 from yt_dlp import YoutubeDL
+from yt_dlp.version import __version__
 
 from core.exceptions import PluginError
 from core.model import PodcastFeed, PodcastItem
 from core.plugin.plugin import Plugin
 from core.plugin.ytdl_logger import Logger
+
+# Rumble's player API challenges yt-dlp's default browser User-Agent.
+_DOWNLOAD_HEADERS = {"User-Agent": f"yt-dlp/{__version__}"}
 
 
 class PluginImpl(Plugin):
@@ -24,7 +28,7 @@ class PluginImpl(Plugin):
     @property
     def downloader(self):
         return YoutubeDL(
-            {"format": "best", "logger": Logger()}
+            {"format": "best", "logger": Logger(), "http_headers": _DOWNLOAD_HEADERS}
         )
 
     def get_feed(self, feed_id: str) -> PodcastFeed:
@@ -62,6 +66,7 @@ class PluginImpl(Plugin):
                 {
                     "format": "best",
                     "logger": Logger(),
+                    "http_headers": _DOWNLOAD_HEADERS,
                     "outtmpl": os.path.join(temp_dir, "%(id)s.%(ext)s"),
                 }
             ) as downloader:
